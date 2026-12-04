@@ -296,3 +296,44 @@ export function calcularRegistrosTarjetaHogarAReparar({
   });
   return nuevosRegistros;
 }
+
+// Una cuota de tarjeta cargada en dólares (ver cargarConsumoTarjeta/
+// crearConsumoTarjetaHogar en menu.js) guarda su monto en pesos ya
+// convertido, más `montoUSD`/`cotizacionUsada` para referencia — pero
+// mientras esa cuota puntual no esté pagada, conviene que seguir mostrando
+// su equivalente en pesos a la cotización de HOY, no a la de cuando se
+// cargó la compra (si no, una deuda en dólares pendiente de pago se ve
+// "vieja" apenas se mueve el dólar). Es exactamente el mismo criterio que
+// ya usan los gastos fijos en USD (ver entriesActualizadasPorFijos en
+// logica-fijos.js): en cuanto se marca "pagado", esa cuota queda
+// CONGELADA con el monto que tenía al momento de pagarla — ahí sí importa
+// cuánto costó de verdad, no cuánto costaría hoy.
+//
+// A diferencia de un gasto fijo (un solo movimiento por mes, siempre el
+// mismo), acá cada CUOTA es independiente: una compra de 6 cuotas puede
+// tener algunas ya pagadas (congeladas, cada una a su propia cotización
+// del día que se pagó) y otras todavía no (todas resincronizándose juntas
+// contra la cotización de hoy) — es correcto que terminen con montos en
+// pesos distintos entre sí, porque el dólar se movió entre pago y pago.
+//
+// `soloPersona`: igual que en los fijos, para no intentar tocar (y que
+// Firebase rechace) un movimiento tarjeta PERSONAL de la otra persona —
+// las cuotas de Hogar (con `hogarId`) sí se pueden tocar siempre, para
+// cualquiera de los dos, porque la regla de seguridad las permite.
+export function entriesActualizadasPorTarjetaUSD(entries, cotizacionDolar, soloPersona) {
+  let changed = false;
+  const next = entries.map(e => {
+    if (!e.tarjetaId || !e.montoUSD || e.pagado) return e;
+    if (!e.hogarId && soloPersona && e.person !== soloPersona) return e;
+    const monto = Math.round((Number(e.montoUSD) || 0) * (Number(cotizacionDolar) || 0) * 100) / 100;
+    const actualizado = {
+      ...e,
+      monto,
+      cotizacionUsada: Number(cotizacionDolar) || 0
+    };
+    if (JSON.stringify(actualizado) === JSON.stringify(e)) return e;
+    changed = true;
+    return actualizado;
+  });
+  return changed ? next : null;
+}

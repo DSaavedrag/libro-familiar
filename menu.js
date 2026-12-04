@@ -18,7 +18,7 @@ import { Shell, EtiquetasTarjetaPicker, CotizacionWidget, SaldosForm } from "./c
 import { PersonColumn } from "./pantalla-mi-cuenta.js";
 import { AhorrosSection } from "./pantalla-ahorros.js";
 import { HogarSection } from "./pantalla-hogar.js";
-import { escribirCuotas, removeInstallments, detectarCuotasFaltantes, reintentarCuotasFaltantes, calcularRegistrosTarjetaHogarAReparar } from "./logica-tarjetas.js";
+import { escribirCuotas, removeInstallments, detectarCuotasFaltantes, reintentarCuotasFaltantes, calcularRegistrosTarjetaHogarAReparar, entriesActualizadasPorTarjetaUSD } from "./logica-tarjetas.js";
 import { montoArsDeFijo, entriesActualizadasPorFijos, entriesActualizadasPorHogar, armarEntriesFijosFaltantes, armarEntriesHogarFaltantes, dedupeFijoEntries } from "./logica-fijos.js";
 import { armarMovimientoDesdeForm, escribirEntriesEnMes, entriesSinId, entriesConPagadoToggleado, entriesConTarjetaPagada, sugerirMontoPorDescripcion, sugerirMontoTarjetaPorEtiqueta, idAjusteSaldo, armarAjusteSaldo, gastadoParaSaldos, pendienteParaSaldos, repararClavesLegacy } from "./logica-movimientos.js";
 import { entrarOCrearCuenta, suscribirseASesion, cerrarSesion, buscarJugadorPorUid, obtenerJugadoresVinculados, vincularJugadorPropio } from "./auth.js";
@@ -594,6 +594,14 @@ export function LibroFamiliar() {
     const sinDuplicados = dedupeFijoEntries(next, activePerson);
     if (sinDuplicados.length !== next.length) {
       next = sinDuplicados;
+      changed = true;
+    }
+    // Cuotas de tarjeta en USD todavía no pagadas: igual que los fijos,
+    // se resincronizan contra la cotización de HOY mientras estén
+    // pendientes, y quedan congeladas apenas se marcan pagadas.
+    const actualizadasTarjetaUSD = entriesActualizadasPorTarjetaUSD(next, cotizacionDolar, activePerson);
+    if (actualizadasTarjetaUSD) {
+      next = actualizadasTarjetaUSD;
       changed = true;
     }
     if (changed) persistEntries(next);
