@@ -2147,6 +2147,13 @@
         .lf-agrup-icon-opt { width: 32px; height: 32px; }
       }
 
+      /* Carteras usa su propia clase de sección (no "lf-ahorros") pero
+         necesita el mismo color de texto parametrizable — si no, los montos
+         (que no tienen lf-pos/lf-neg explícito) heredan el color oscuro por
+         defecto pensado para fondos claros y casi no se ven sobre el fondo
+         oscuro de la app. Esto fue justo lo que le pasó a Diego. */
+      .lf-carteras { margin-top: 4px; color: var(--ui-text, var(--paper)); }
+
       /* Carteras: ver pantalla-carteras.js. Reusa la mayoría de las clases
          de Ahorros (lf-reserva-card, lf-reserva-add-btn, lf-reserva-nueva-*,
          lf-mini-del) para que las dos pantallas se vean consistentes; acá

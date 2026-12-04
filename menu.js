@@ -1969,6 +1969,7 @@ export function LibroFamiliar() {
     activePerson: activePerson,
     onSaveCarteras: saveCarteras,
     saldo: totalsFor(activePerson).saldo,
-    pendienteTotal: pendienteTotalDePago(entries, activePerson)
+    pendienteTotal: pendienteTotalDePago(entries, activePerson),
+    cotizacionDolar: cotizacionDolar
   })));
 }

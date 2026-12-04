@@ -21,7 +21,7 @@ import { fetchCotizacionCripto } from "./storage.js";
 // las presets de abajo lo tienen; una divisa cargada a mano con "Otra"
 // siempre queda en modo manual, porque no hay forma confiable de adivinar
 // qué id de CoinGecko corresponde a un ticker arbitrario.
-const MONEDAS = [{
+export const MONEDAS = [{
   id: "ARS",
   label: "$ ARS"
 }, {
@@ -41,7 +41,7 @@ const MONEDAS = [{
 // mismo `fmt` de siempre ("$ 1.234,56"); para cualquier otra, el número tal
 // cual (sin forzar 2 decimales — una cripto puede necesitar bastantes más,
 // ej 0.00032154) seguido del código de la divisa.
-function fmtNativo(monto, moneda) {
+export function fmtNativo(monto, moneda) {
   if (!moneda || moneda === "ARS") return fmt(monto);
   const num = Number(monto) || 0;
   return `${num} ${moneda}`;
