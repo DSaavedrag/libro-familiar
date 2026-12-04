@@ -227,6 +227,16 @@ export function gastadoParaSaldos(entries, personId, categoriaId, idAIgnorar) {
 export function pendienteParaSaldos(entries, personId, categoriaId) {
   return (entries || []).filter(e => e.tipo === "gasto" && e.person === personId && e.categoria === categoriaId && esPendienteDePago(e)).reduce((s, e) => s + (Number(e.monto) || 0), 0);
 }
+// Igual que pendienteParaSaldos, pero sumando TODAS las categorías juntas —
+// no sólo tarjeta (cuotas/consumos), sino también cualquier gasto fijo u
+// hogar que todavía no se marcó "pagado" (ver esPendienteDePago): la niñera
+// que se carga sola al abrir el mes pero recién se paga a fin de mes, un
+// gasto fijo que se paga cuando se debita, etc. Se usa en Carteras: esa
+// plata todavía está físicamente en alguna cartera, aunque el "Saldo" de Mi
+// cuenta ya la haya restado.
+export function pendienteTotalDePago(entries, personId) {
+  return (entries || []).filter(e => e.tipo === "gasto" && e.person === personId && esPendienteDePago(e)).reduce((s, e) => s + (Number(e.monto) || 0), 0);
+}
 
 // Devuelve:
 //  - undefined si `nuevoSaldo` está vacío o no es un número — no hay nada

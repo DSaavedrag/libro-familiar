@@ -21,7 +21,7 @@ import { CarterasSection } from "./pantalla-carteras.js";
 import { HogarSection } from "./pantalla-hogar.js";
 import { escribirCuotas, removeInstallments, detectarCuotasFaltantes, reintentarCuotasFaltantes, calcularRegistrosTarjetaHogarAReparar, entriesActualizadasPorTarjetaUSD } from "./logica-tarjetas.js";
 import { montoArsDeFijo, entriesActualizadasPorFijos, entriesActualizadasPorHogar, armarEntriesFijosFaltantes, armarEntriesHogarFaltantes, dedupeFijoEntries } from "./logica-fijos.js";
-import { armarMovimientoDesdeForm, escribirEntriesEnMes, entriesSinId, entriesConPagadoToggleado, entriesConTarjetaPagada, sugerirMontoPorDescripcion, sugerirMontoTarjetaPorEtiqueta, idAjusteSaldo, armarAjusteSaldo, gastadoParaSaldos, pendienteParaSaldos, repararClavesLegacy } from "./logica-movimientos.js";
+import { armarMovimientoDesdeForm, escribirEntriesEnMes, entriesSinId, entriesConPagadoToggleado, entriesConTarjetaPagada, sugerirMontoPorDescripcion, sugerirMontoTarjetaPorEtiqueta, idAjusteSaldo, armarAjusteSaldo, gastadoParaSaldos, pendienteParaSaldos, pendienteTotalDePago, repararClavesLegacy } from "./logica-movimientos.js";
 import { entrarOCrearCuenta, suscribirseASesion, cerrarSesion, buscarJugadorPorUid, obtenerJugadoresVinculados, vincularJugadorPropio } from "./auth.js";
 
 export function LibroFamiliar() {
@@ -1968,6 +1968,7 @@ export function LibroFamiliar() {
     carteras: carteras,
     activePerson: activePerson,
     onSaveCarteras: saveCarteras,
-    saldoReferencia: totalsFor(activePerson).saldo
+    saldo: totalsFor(activePerson).saldo,
+    pendienteTotal: pendienteTotalDePago(entries, activePerson)
   })));
 }

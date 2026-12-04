@@ -19,7 +19,8 @@ export function CarterasSection({
   carteras,
   activePerson,
   onSaveCarteras,
-  saldoReferencia
+  saldo,
+  pendienteTotal
 }) {
   const e = React.createElement;
   const [creating, setCreating] = useState(false);
@@ -32,10 +33,19 @@ export function CarterasSection({
 
   const misCarteras = carteras.filter(c => c.person === activePerson);
   const sumaCarteras = misCarteras.reduce((s, c) => s + (Number(c.saldo) || 0), 0);
+  // El "Saldo" de Mi cuenta (Ingresos - Gastos) ya resta TODO lo que está
+  // cargado como gasto, se haya pagado o no — un fijo recién creado al abrir
+  // el mes (ej. la niñera, que se paga recién a fin de mes), una cuota de
+  // tarjeta, un gasto de hogar... Pero mientras algo de eso no esté marcado
+  // "pagado", esa plata sigue físicamente en alguna cartera. Por eso, para
+  // comparar contra lo que Diego realmente tiene guardado, hay que sumarle
+  // de vuelta TODO lo pendiente de pago (pendienteTotalDePago en
+  // logica-movimientos.js), no sólo lo de tarjeta.
+  const referencia = (Number(saldo) || 0) + (Number(pendienteTotal) || 0);
   // Redondeamos a pesos enteros antes de comparar: con decimales sueltos
   // (centavos de conversiones previas) siempre iba a dar "desbalanceado"
   // por una diferencia que no significa nada en la práctica.
-  const diferencia = Math.round(sumaCarteras) - Math.round(Number(saldoReferencia) || 0);
+  const diferencia = Math.round(sumaCarteras) - Math.round(referencia);
   const balanceado = diferencia === 0;
 
   function crearCartera() {
@@ -89,11 +99,19 @@ export function CarterasSection({
     className: "lf-num"
   }, fmt(sumaCarteras))), e("div", null, e("span", {
     className: "lf-label"
-  }, "Saldo (Ingresos - Gastos)"), e("span", {
+  }, "Saldo"), e("span", {
     className: "lf-num"
-  }, fmt(saldoReferencia)))), e("div", {
+  }, fmt(saldo))), pendienteTotal > 0 ? e("div", null, e("span", {
+    className: "lf-label"
+  }, "+ Pendiente de pago"), e("span", {
+    className: "lf-num"
+  }, fmt(pendienteTotal))) : null, e("div", null, e("span", {
+    className: "lf-label"
+  }, "Referencia (lo que deberías tener)"), e("span", {
+    className: "lf-num"
+  }, fmt(referencia)))), e("div", {
     className: "lf-cartera-balance " + (balanceado ? "lf-cartera-balance-ok" : "lf-cartera-balance-bad")
-  }, balanceado ? "✓ Balanceado: tus carteras coinciden con tu saldo." : `⚠ Desbalanceado: tus carteras ${diferencia > 0 ? "tienen" : "tienen"} ${fmt(Math.abs(diferencia))} ${diferencia > 0 ? "de más" : "de menos"} respecto a tu saldo.`), e("div", {
+  }, balanceado ? "✓ Balanceado: tus carteras coinciden con tu saldo." : `⚠ Desbalanceado: tus carteras tienen ${fmt(Math.abs(diferencia))} ${diferencia > 0 ? "de más" : "de menos"} respecto a tu saldo.`), e("div", {
     className: "lf-reservas-list"
   }, misCarteras.map(c => {
     const editando = editingId === c.id;
