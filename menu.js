@@ -11,12 +11,13 @@
 // pantalla, mostrar errores). Es el primer bloque de este tipo que se separó;
 // la idea es ir sacando, de a poco, más bloques de lógica de este archivo.
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { ChevronLeft, ChevronRight, RotateCcw, AlertTriangle, PiggyBank, Plus, ArrowDownCircle, ArrowUpCircle, CreditCard, TrendingUp, LogOut } from "lucide-react";
+import { ChevronLeft, ChevronRight, RotateCcw, AlertTriangle, PiggyBank, Plus, ArrowDownCircle, ArrowUpCircle, CreditCard, TrendingUp, LogOut, Wallet } from "lucide-react";
 import { PERSONAS, fmt, CATEGORIAS_DEFAULT, pctPorDefecto, iconoDe, ETIQUETAS_TARJETA_DEFAULT, monthKey, monthLabel, shiftMonth } from "./constants.js";
 import { storageSetRetry, storageUpdateRetry, fetchCotizacionLive, arrayAMapaPorId } from "./storage.js";
 import { Shell, EtiquetasTarjetaPicker, CotizacionWidget, SaldosForm } from "./components.js";
 import { PersonColumn } from "./pantalla-mi-cuenta.js";
 import { AhorrosSection } from "./pantalla-ahorros.js";
+import { CarterasSection } from "./pantalla-carteras.js";
 import { HogarSection } from "./pantalla-hogar.js";
 import { escribirCuotas, removeInstallments, detectarCuotasFaltantes, reintentarCuotasFaltantes, calcularRegistrosTarjetaHogarAReparar, entriesActualizadasPorTarjetaUSD } from "./logica-tarjetas.js";
 import { montoArsDeFijo, entriesActualizadasPorFijos, entriesActualizadasPorHogar, armarEntriesFijosFaltantes, armarEntriesHogarFaltantes, dedupeFijoEntries } from "./logica-fijos.js";
@@ -293,6 +294,7 @@ export function LibroFamiliar() {
   });
   const [cotizacionDolar, setCotizacionDolar] = useState(0);
   const [reservas, setReservas] = useState([]);
+  const [carteras, setCarteras] = useState([]);
   const [activeTab, setActiveTab] = useState("registro");
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
@@ -737,6 +739,12 @@ export function LibroFamiliar() {
       } catch {
         setReservas([]);
       }
+      try {
+        const r = await window.storage.get(`carteras`, true);
+        setCarteras(r ? JSON.parse(r.value) : []);
+      } catch {
+        setCarteras([]);
+      }
     })();
   }, []);
   async function persistEntries(next) {
@@ -853,6 +861,11 @@ export function LibroFamiliar() {
     setReservas(list);
     const res = await storageSetRetry(`reservas`, JSON.stringify(list), true);
     if (!res) setErrorMsg("No se pudo guardar los ahorros. Probá de nuevo.");
+  }
+  async function saveCarteras(list) {
+    setCarteras(list);
+    const res = await storageSetRetry(`carteras`, JSON.stringify(list), true);
+    if (!res) setErrorMsg("No se pudo guardar las carteras. Probá de nuevo.");
   }
   async function guardarCotizacion(valor, fuente = "manual") {
     setCotizacionDolar(valor);
@@ -1554,7 +1567,12 @@ export function LibroFamiliar() {
     onClick: () => setActiveTab("ahorros")
   }, /*#__PURE__*/React.createElement(PiggyBank, {
     size: 14
-  }), " Ahorros")), activeTab === "registro" && /*#__PURE__*/React.createElement("nav", {
+  }), " Ahorros"), /*#__PURE__*/React.createElement("button", {
+    className: "lf-tab-btn" + (activeTab === "carteras" ? " on" : ""),
+    onClick: () => setActiveTab("carteras")
+  }, /*#__PURE__*/React.createElement(Wallet, {
+    size: 14
+  }), " Carteras")), activeTab === "registro" && /*#__PURE__*/React.createElement("nav", {
     className: "lf-monthnav"
   }, /*#__PURE__*/React.createElement("button", {
     onClick: () => setMonth(shiftMonth(month, -1)),
@@ -1946,5 +1964,10 @@ export function LibroFamiliar() {
     activePerson: activePerson,
     onSaveReservas: saveReservas,
     cotizacionDolar: cotizacionDolar
+  }), activeTab === "carteras" && /*#__PURE__*/React.createElement(CarterasSection, {
+    carteras: carteras,
+    activePerson: activePerson,
+    onSaveCarteras: saveCarteras,
+    saldoReferencia: totalsFor(activePerson).saldo
   })));
 }

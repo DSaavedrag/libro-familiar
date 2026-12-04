@@ -2146,3 +2146,42 @@
         .lf-agrup-icon-current, .lf-agrup-color-input { width: 34px; height: 34px; }
         .lf-agrup-icon-opt { width: 32px; height: 32px; }
       }
+
+      /* Carteras: ver pantalla-carteras.js. Reusa la mayoría de las clases
+         de Ahorros (lf-reserva-card, lf-reserva-add-btn, lf-reserva-nueva-*,
+         lf-mini-del) para que las dos pantallas se vean consistentes; acá
+         sólo agregamos lo que es propio de Carteras: el cartel de balance y
+         el layout de acciones dentro de cada card. */
+      .lf-cartera-balance {
+        font-size: 12.5px;
+        font-weight: 600;
+        border-radius: 10px;
+        padding: 8px 12px;
+        margin: 0 0 14px;
+        line-height: 1.4;
+      }
+      .lf-cartera-balance-ok {
+        color: var(--pos);
+        background: rgba(79,122,91,0.12);
+      }
+      .lf-cartera-balance-bad {
+        color: var(--neg);
+        background: rgba(195,16,21,0.1);
+      }
+      .lf-cartera-card { cursor: default; }
+      .lf-cartera-card-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .lf-cartera-card-edit input {
+        border: 1.5px solid rgba(237,230,214,0.3);
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-family: inherit;
+        font-size: 14px;
+        background: rgba(237,230,214,0.08);
+        color: var(--ui-text, var(--paper));
+        cursor: text;
+      }
+      .lf-cartera-card-edit input::placeholder { color: rgba(237,230,214,0.45); }
